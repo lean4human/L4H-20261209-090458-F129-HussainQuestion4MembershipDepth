@@ -24,6 +24,30 @@
           "value": "本题考察删去字母的闭合性是否足以保证，在固定长度的成员判定中，自适应坐标查询和成员证书有相同的最坏情形代价。"
         }
       },
+      "review": {
+        "boundary_cases": "An empty or full member slice uses a constant false or true leaf respectively, at depth zero. Repeated queries count separately, and all complete paths count towards the bound.",
+        "correspondence": {
+          "conclusion": "Both models attain a common depth and each has no feasible depth smaller than it for the same fixed-length membership predicate.",
+          "correspondence": "List.Sublist models deletion and List.ofFn converts coordinate words to their lists. Path relations represent every query and answer. A shared feasible depth with separate lower-bound checks is equality of the two minima.",
+          "definitions": "Section 2, pages 2–4, Definitions 1 and 3–5 and 7–8 fix scattered subwords, trees, complete-path compatibility, Boolean membership and depth.",
+          "hypotheses": "The alphabet is finite with at least two letters, the full language is closed under deletion of letters, and the length is a positive natural number.",
+          "reviewer": "site-review-AG8SqGi-ycJrO7zIYzAMk4kAIR9HAd-ZktPEKKq9Qzw",
+          "scope": "Question 4 is exact pointwise equality for full membership, including finite languages and empty member slices. Question 3 asks about eventual deterministic recognition depth and has a separate record.",
+          "source_statement": "Shahid Hussain, arXiv:2611.27454v1, Section 6, Question 4, printed and PDF page 19."
+        },
+        "dependencies": "The model uses Section 2 and the finite upper bound after Definition 8. Proposition 1, pages 5–6, gives the equivalent certificate interpretation.",
+        "domains": "Every admissible finite alphabet, language and positive length occurs. Both models decide membership for every word in the length slice of the alphabet.",
+        "evidence": {
+          "audit_sha256": "bba128f9a863e190f8e725794a7b8ab088b2f74bf85e1e8c43e2039ce390bdc8",
+          "owner_pull_request": 1,
+          "proposal_sha256": "ca3ef27b4ac5369f0d3945362587bf7e5852bfd95707c36ccc84ef4b7818e6b8"
+        },
+        "nonvacuity": "Reading all coordinates gives a feasible depth for every argument triple. The pinned Bool example has a nonempty slice containing accepted and rejected words.",
+        "preparer": "site-publication-de9e3cfda0da2796f99402217b3673681bbf17e9",
+        "reviewer": "site-review-AG8SqGi-ycJrO7zIYzAMk4kAIR9HAd-ZktPEKKq9Qzw",
+        "source_sha256": "6ecb9e5c6db6d0f698ce7102e10c93db98f73a581a6921943e01e9af87b18b0d",
+        "target_digest": "4a815e2b08cbc98c20c797126f4c77ec8927705668446fc4408d46135d2d5cfe"
+      },
       "source": {
         "authors": [
           "Shahid Hussain"
@@ -34,7 +58,7 @@
         "revision": "de9e3cfda0da2796f99402217b3673681bbf17e9",
         "sha256": "6ecb9e5c6db6d0f698ce7102e10c93db98f73a581a6921943e01e9af87b18b0d"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "4a815e2b08cbc98c20c797126f4c77ec8927705668446fc4408d46135d2d5cfe"
     }
   }
