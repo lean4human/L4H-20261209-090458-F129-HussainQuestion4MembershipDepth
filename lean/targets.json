@@ -9,5 +9,33 @@
   "harness_revision": "3c7feca4c5b3db77c2eb837228d8c3240ce17095",
   "repository": "lean4human/L4H-20261209-090458-F129-HussainQuestion4MembershipDepth",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Let $\\Sigma$ be a finite alphabet with $|\\Sigma|\\ge 2$, and let $L\\subseteq\\Sigma^*$ be closed under scattered subwords. For an integer $n\\ge 1$, write $L(n)=L\\cap\\Sigma^n$.\n\nBoth kinds of tree decide membership in $L(n)$ for every input in $\\Sigma^n$. Each query reads one coordinate of the word. Every input has at least one compatible complete path, and every compatible complete path ends with its correct Boolean membership label. The depth of a tree is the maximum number of query nodes on a complete root-to-leaf path. A deterministic tree has exactly one unlabelled edge leaving the root, and edges leaving a query node have distinct letter labels. An arbitrary tree can have multiple unlabelled edges leaving the root and repeated letter labels at a query node. The corresponding minimum depths are $h_L^{\\mathrm{md}}(n)$ and $h_L^{\\mathrm{ma}}(n)$. Both are zero when $L(n)=\\varnothing$.\n\nIs $h_L^{\\mathrm{md}}(n)=h_L^{\\mathrm{ma}}(n)$ for every such $\\Sigma$, $L$ and $n$?",
+          "title": "Hussain’s Question 4 on deterministic and arbitrary membership depth",
+          "value": "The question tests whether closure under deleting letters forces adaptive coordinate queries and certificates to have the same worst-case cost for membership on a fixed length slice."
+        },
+        "zh": {
+          "statement": "设 $\\Sigma$ 是满足 $|\\Sigma|\\ge 2$ 的有限字母表，$L\\subseteq\\Sigma^*$ 是散布子词闭合语言。对整数 $n\\ge 1$，记 $L(n)=L\\cap\\Sigma^n$。\n\n两类决策树都须对 $\\Sigma^n$ 中的每个输入判定其是否属于 $L(n)$。一次查询读取一个指定位置的字母。每个输入至少有一条相容的完整路径，且每条相容的完整路径都须给出正确的布尔成员标签。树的深度是从根到叶的完整路径上查询节点数的最大值。确定性树的根恰有一条无标号出边，每个查询节点的出边用互不相同的字母标号。任意决策树的根可有多条无标号出边，同一查询节点也可有多条标号相同的出边。相应的最小深度分别记为 $h_L^{\\mathrm{md}}(n)$ 和 $h_L^{\\mathrm{ma}}(n)$。若 $L(n)=\\varnothing$，二者均为零。\n\n对所有满足上述条件的 $\\Sigma$、$L$ 和 $n$，是否都有 $h_L^{\\mathrm{md}}(n)=h_L^{\\mathrm{ma}}(n)$？",
+          "title": "Hussain 问题 4：确定性与任意决策树的最小成员判定深度",
+          "value": "本题考察删去字母的闭合性是否足以保证，在固定长度的成员判定中，自适应坐标查询和成员证书有相同的最坏情形代价。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Shahid Hussain"
+        ],
+        "locator": "§6, Question 4, printed and PDF p. 19. “Do hᵐᵈ_L(n) and hᵐᵃ_L(n) coincide for every subword-closed language L and every n?”",
+        "path": "README.md",
+        "prior_credit": "Shahid Hussain poses Question 4 in arXiv:2611.27454v1. Buhrman and de Wolf’s survey, Example 2, gives a deterministic versus certificate complexity separation for the Boolean dual. TrureTuring realizes the separating predicate as a length-four slice of a binary scattered-subword-closed language and formally refutes the full universal claim in HussainMembershipDepth.result.",
+        "revision": "de9e3cfda0da2796f99402217b3673681bbf17e9",
+        "sha256": "6ecb9e5c6db6d0f698ce7102e10c93db98f73a581a6921943e01e9af87b18b0d"
+      },
+      "state": "preparing",
+      "target_digest": "4a815e2b08cbc98c20c797126f4c77ec8927705668446fc4408d46135d2d5cfe"
+    }
+  }
 }
