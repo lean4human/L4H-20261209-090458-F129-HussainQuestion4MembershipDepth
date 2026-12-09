@@ -1,0 +1,117 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $\\Sigma$ be a finite alphabet with $|\\Sigma|\\ge 2$, and let $L\\subseteq\\Sigma^*$ be closed under scattered subwords. For an integer $n\\ge 1$, write $L(n)=L\\cap\\Sigma^n$.",
+      "id": "alphabet-language-length",
+      "lean_fragment": "  ∀ (A : Type) [Fintype A], 2 ≤ Fintype.card A →\n    ∀ (L : Set (List A)) (n : Nat), 1 ≤ n → HussainQ4.SubwordClosed L →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "If a word belongs to $L$, deleting any collection of positions while preserving the remaining order gives another word in $L$.",
+      "id": "scattered-subwords",
+      "lean_fragment": "def HussainQ4.SubwordClosed {A : Type u} (L : Set (List A)) : Prop :=\n  ∀ ⦃small large⦄, List.Sublist small large → large ∈ L → small ∈ L",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Both kinds of tree decide membership in $L(n)$ for every input in $\\Sigma^n$.",
+      "id": "membership-slice",
+      "lean_fragment": "noncomputable def HussainQ4.membership {A : Type u} {n : Nat}\n    (L : Set (List A)) (w : Fin n → A) : Bool :=\n  @decide (List.ofFn w ∈ L) (Classical.propDecidable _)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A deterministic tree has exactly one unlabelled edge leaving the root, and edges leaving a query node have distinct letter labels.",
+      "id": "deterministic-branches",
+      "lean_fragment": "inductive HussainQ4.DeterministicTree (A : Type u) (n : Nat)\n  | terminal (label : Bool)\n  | query (coordinate : Fin n) (letters : Set A) (present : letters.Nonempty)\n      (next : letters → DeterministicTree A n)\n\n/-- A complete deterministic path records each query and its answer. -/\ninductive HussainQ4.DeterministicPath {A : Type u} {n : Nat} :\n    DeterministicTree A n → List (Fin n × A) → Bool → Prop\n  | terminal (label : Bool) : DeterministicPath (.terminal label) [] label\n  | step {i : Fin n} {letters : Set A} {present : letters.Nonempty}\n      {next : letters → DeterministicTree A n} {path : List (Fin n × A)} {label : Bool}\n      (answer : letters) (tail : DeterministicPath (next answer) path label) :\n      DeterministicPath (.query i letters present next) ((i, answer.val) :: path) label",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "An arbitrary tree can have multiple unlabelled edges leaving the root and repeated letter labels at a query node.",
+      "id": "arbitrary-branches",
+      "lean_fragment": "inductive HussainQ4.ArbitraryBranch (A : Type u) (n : Nat)\n  | terminal (label : Bool)\n  | query (coordinate : Fin n) (extra : Nat) (letter : Fin (extra + 1) → A)\n      (next : Fin (extra + 1) → ArbitraryBranch A n)\n\n/-- A complete path below a chosen arbitrary root edge. -/\ninductive HussainQ4.ArbitraryPath {A : Type u} {n : Nat} :\n    ArbitraryBranch A n → List (Fin n × A) → Bool → Prop\n  | terminal (label : Bool) : ArbitraryPath (.terminal label) [] label\n  | step {i : Fin n} {extra : Nat} {letter : Fin (extra + 1) → A}\n      {next : Fin (extra + 1) → ArbitraryBranch A n} {path : List (Fin n × A)}\n      {label : Bool} (branch : Fin (extra + 1)) (tail : ArbitraryPath (next branch) path label) :\n      ArbitraryPath (.query i extra letter next) ((i, letter branch) :: path) label",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Every input has at least one compatible complete path, and every compatible complete path ends with its correct Boolean membership label.",
+      "id": "coverage-and-correctness",
+      "lean_fragment": "def HussainQ4.Compatible {A : Type u} {n : Nat}\n    (w : Fin n → A) (path : List (Fin n × A)) : Prop :=\n  ∀ edge ∈ path, w edge.1 = edge.2\n\ndef HussainQ4.DeterministicAtDepth {A : Type u} {n : Nat}\n    (f : (Fin n → A) → Bool) (d : Nat) : Prop :=\n  ∃ tree : DeterministicTree A n,\n    (∀ ⦃path label⦄, DeterministicPath tree path label → path.length ≤ d) ∧\n    (∀ w, ∃ path label, DeterministicPath tree path label ∧ Compatible w path) ∧\n    ∀ w path label, DeterministicPath tree path label → Compatible w path → label = f w\n\ndef HussainQ4.ArbitraryAtDepth {A : Type u} {n : Nat}\n    (f : (Fin n → A) → Bool) (d : Nat) : Prop :=\n  ∃ (roots : Nat) (trees : Fin roots → ArbitraryBranch A n),\n    (∀ root path label, ArbitraryPath (trees root) path label → path.length ≤ d) ∧\n    (∀ w, ∃ root path label, ArbitraryPath (trees root) path label ∧ Compatible w path) ∧\n    ∀ w root path label, ArbitraryPath (trees root) path label → Compatible w path → label = f w",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The depth of a tree is the maximum number of query nodes on a complete root-to-leaf path.",
+      "id": "depth-and-empty-slice",
+      "lean_fragment": "def HussainQ4.DeterministicAtDepth {A : Type u} {n : Nat}\n    (f : (Fin n → A) → Bool) (d : Nat) : Prop :=\n  ∃ tree : DeterministicTree A n,\n    (∀ ⦃path label⦄, DeterministicPath tree path label → path.length ≤ d) ∧\n    (∀ w, ∃ path label, DeterministicPath tree path label ∧ Compatible w path) ∧\n    ∀ w path label, DeterministicPath tree path label → Compatible w path → label = f w\n\ndef HussainQ4.ArbitraryAtDepth {A : Type u} {n : Nat}\n    (f : (Fin n → A) → Bool) (d : Nat) : Prop :=\n  ∃ (roots : Nat) (trees : Fin roots → ArbitraryBranch A n),\n    (∀ root path label, ArbitraryPath (trees root) path label → path.length ≤ d) ∧\n    (∀ w, ∃ root path label, ArbitraryPath (trees root) path label ∧ Compatible w path) ∧\n    ∀ w root path label, ArbitraryPath (trees root) path label → Compatible w path → label = f w",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Is $h_L^{\\mathrm{md}}(n)=h_L^{\\mathrm{ma}}(n)$ for every such $\\Sigma$, $L$ and $n$?",
+      "id": "universal-equality",
+      "lean_fragment": "/-- Hussain, arXiv:2611.27454v1, §6, Question 4. The two least feasible depths coincide. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (A : Type) [Fintype A], 2 ≤ Fintype.card A →\n    ∀ (L : Set (List A)) (n : Nat), 1 ≤ n → HussainQ4.SubwordClosed L →\n    ∃ d : Nat,\n      HussainQ4.DeterministicAtDepth (HussainQ4.membership (n := n) L) d ∧\n      HussainQ4.ArbitraryAtDepth (HussainQ4.membership (n := n) L) d ∧\n      ∀ e < d,\n        ¬ HussainQ4.DeterministicAtDepth (HussainQ4.membership (n := n) L) e ∧\n        ¬ HussainQ4.ArbitraryAtDepth (HussainQ4.membership (n := n) L) e",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-de9e3cfda0da2796f99402217b3673681bbf17e9",
+  "reading": {
+    "en": {
+      "contribution": "The Lean target expresses equality by a common attained depth and excludes every smaller feasible depth for each model.",
+      "credit": "Shahid Hussain poses Question 4 in Section 6 of arXiv:2611.27454v1. TrureTuring proves its negation and cites Buhrman and de Wolf's Example 2 as the Boolean-dual precedent.",
+      "motivation": "The question tests whether closure under deleting letters forces adaptive coordinate queries and certificates to have the same worst-case cost for membership on a fixed length slice.",
+      "statement": "Let $\\Sigma$ be a finite alphabet with $|\\Sigma|\\ge 2$, and let $L\\subseteq\\Sigma^*$ be closed under scattered subwords. For an integer $n\\ge 1$, write $L(n)=L\\cap\\Sigma^n$.\n\nBoth kinds of tree decide membership in $L(n)$ for every input in $\\Sigma^n$. Each query reads one coordinate of the word. Every input has at least one compatible complete path, and every compatible complete path ends with its correct Boolean membership label. The depth of a tree is the maximum number of query nodes on a complete root-to-leaf path. A deterministic tree has exactly one unlabelled edge leaving the root, and edges leaving a query node have distinct letter labels. An arbitrary tree can have multiple unlabelled edges leaving the root and repeated letter labels at a query node. The corresponding minimum depths are $h_L^{\\mathrm{md}}(n)$ and $h_L^{\\mathrm{ma}}(n)$. Both are zero when $L(n)=\\varnothing$.\n\nIs $h_L^{\\mathrm{md}}(n)=h_L^{\\mathrm{ma}}(n)$ for every such $\\Sigma$, $L$ and $n$?",
+      "title": "Hussain’s Question 4 on deterministic and arbitrary membership depth"
+    },
+    "zh": {
+      "contribution": "冻结 Lean 命题要求两类树同时达到同一个深度，并分别排除一切更小的可行深度。",
+      "credit": "Shahid Hussain 在 arXiv:2611.27454v1 第 6 节提出问题 4。TrureTuring 给出形式化否证，并引述 Buhrman 与 de Wolf 的例 2 作为布尔对偶的先例。",
+      "motivation": "本题考察删去字母的闭合性是否足以保证，在固定长度的成员判定中，自适应坐标查询和成员证书有相同的最坏情形代价。",
+      "statement": "设 $\\Sigma$ 是满足 $|\\Sigma|\\ge 2$ 的有限字母表，$L\\subseteq\\Sigma^*$ 是散布子词闭合语言。对整数 $n\\ge 1$，记 $L(n)=L\\cap\\Sigma^n$。\n\n两类决策树都须对 $\\Sigma^n$ 中的每个输入判定其是否属于 $L(n)$。一次查询读取一个指定位置的字母。每个输入至少有一条相容的完整路径，且每条相容的完整路径都须给出正确的布尔成员标签。树的深度是从根到叶的完整路径上查询节点数的最大值。确定性树的根恰有一条无标号出边，每个查询节点的出边用互不相同的字母标号。任意决策树的根可有多条无标号出边，同一查询节点也可有多条标号相同的出边。相应的最小深度分别记为 $h_L^{\\mathrm{md}}(n)$ 和 $h_L^{\\mathrm{ma}}(n)$。若 $L(n)=\\varnothing$，二者均为零。\n\n对所有满足上述条件的 $\\Sigma$、$L$ 和 $n$，是否都有 $h_L^{\\mathrm{md}}(n)=h_L^{\\mathrm{ma}}(n)$？",
+      "title": "Hussain 问题 4：确定性与任意决策树的最小成员判定深度"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-090458-F129-HussainQuestion4MembershipDepth",
+  "review_scope": {
+    "boundary_cases": "An empty or full member slice uses a constant false or true leaf respectively, at depth zero. Repeated queries count separately, and all complete paths count towards the bound.",
+    "correspondence": {
+      "conclusion": "Both models attain a common depth and each has no feasible depth smaller than it for the same fixed-length membership predicate.",
+      "correspondence": "List.Sublist models deletion and List.ofFn converts coordinate words to their lists. Path relations represent every query and answer. A shared feasible depth with separate lower-bound checks is equality of the two minima.",
+      "definitions": "Section 2, pages 2–4, Definitions 1 and 3–5 and 7–8 fix scattered subwords, trees, complete-path compatibility, Boolean membership and depth.",
+      "hypotheses": "The alphabet is finite with at least two letters, the full language is closed under deletion of letters, and the length is a positive natural number.",
+      "reviewer": "site-review-AG8SqGi-ycJrO7zIYzAMk4kAIR9HAd-ZktPEKKq9Qzw",
+      "scope": "Question 4 is exact pointwise equality for full membership, including finite languages and empty member slices. Question 3 asks about eventual deterministic recognition depth and has a separate record.",
+      "source_statement": "Shahid Hussain, arXiv:2611.27454v1, Section 6, Question 4, printed and PDF page 19."
+    },
+    "dependencies": "The model uses Section 2 and the finite upper bound after Definition 8. Proposition 1, pages 5–6, gives the equivalent certificate interpretation.",
+    "domains": "Every admissible finite alphabet, language and positive length occurs. Both models decide membership for every word in the length slice of the alphabet.",
+    "nonvacuity": "Reading all coordinates gives a feasible depth for every argument triple. The pinned Bool example has a nonempty slice containing accepted and rejected words.",
+    "preparer": "site-publication-de9e3cfda0da2796f99402217b3673681bbf17e9",
+    "reviewer": "site-review-AG8SqGi-ycJrO7zIYzAMk4kAIR9HAd-ZktPEKKq9Qzw",
+    "source_sha256": "6ecb9e5c6db6d0f698ce7102e10c93db98f73a581a6921943e01e9af87b18b0d",
+    "target_digest": "4a815e2b08cbc98c20c797126f4c77ec8927705668446fc4408d46135d2d5cfe"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Shahid Hussain"
+    ],
+    "locator": "§6, Question 4, printed and PDF p. 19. “Do hᵐᵈ_L(n) and hᵐᵃ_L(n) coincide for every subword-closed language L and every n?”",
+    "path": "README.md",
+    "prior_credit": "Shahid Hussain poses Question 4 in arXiv:2611.27454v1. Buhrman and de Wolf’s survey, Example 2, gives a deterministic versus certificate complexity separation for the Boolean dual. TrureTuring realizes the separating predicate as a length-four slice of a binary scattered-subword-closed language and formally refutes the full universal claim in HussainMembershipDepth.result.",
+    "revision": "de9e3cfda0da2796f99402217b3673681bbf17e9",
+    "sha256": "6ecb9e5c6db6d0f698ce7102e10c93db98f73a581a6921943e01e9af87b18b0d"
+  },
+  "source_digest": "6ecb9e5c6db6d0f698ce7102e10c93db98f73a581a6921943e01e9af87b18b0d",
+  "sources": {
+    "README.md": {
+      "sha256": "6ecb9e5c6db6d0f698ce7102e10c93db98f73a581a6921943e01e9af87b18b0d"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib.Data.Fintype.Card\nimport Mathlib.Data.List.Basic\nimport Mathlib.Data.Set.Basic\n\nuniverse u\n\n/-- The subtree after the deterministic tree's unique unlabelled root edge. -/\ninductive HussainQ4.DeterministicTree (A : Type u) (n : Nat)\n  | terminal (label : Bool)\n  | query (coordinate : Fin n) (letters : Set A) (present : letters.Nonempty)\n      (next : letters → DeterministicTree A n)\n\n/-- A complete deterministic path records each query and its answer. -/\ninductive HussainQ4.DeterministicPath {A : Type u} {n : Nat} :\n    DeterministicTree A n → List (Fin n × A) → Bool → Prop\n  | terminal (label : Bool) : DeterministicPath (.terminal label) [] label\n  | step {i : Fin n} {letters : Set A} {present : letters.Nonempty}\n      {next : letters → DeterministicTree A n} {path : List (Fin n × A)} {label : Bool}\n      (answer : letters) (tail : DeterministicPath (next answer) path label) :\n      DeterministicPath (.query i letters present next) ((i, answer.val) :: path) label\n\n/-- The subtree after one unlabelled root edge of an arbitrary tree.\nThe branch index permits multiple outgoing edges with the same letter. -/\ninductive HussainQ4.ArbitraryBranch (A : Type u) (n : Nat)\n  | terminal (label : Bool)\n  | query (coordinate : Fin n) (extra : Nat) (letter : Fin (extra + 1) → A)\n      (next : Fin (extra + 1) → ArbitraryBranch A n)\n\n/-- A complete path below a chosen arbitrary root edge. -/\ninductive HussainQ4.ArbitraryPath {A : Type u} {n : Nat} :\n    ArbitraryBranch A n → List (Fin n × A) → Bool → Prop\n  | terminal (label : Bool) : ArbitraryPath (.terminal label) [] label\n  | step {i : Fin n} {extra : Nat} {letter : Fin (extra + 1) → A}\n      {next : Fin (extra + 1) → ArbitraryBranch A n} {path : List (Fin n × A)}\n      {label : Bool} (branch : Fin (extra + 1)) (tail : ArbitraryPath (next branch) path label) :\n      ArbitraryPath (.query i extra letter next) ((i, letter branch) :: path) label\n\ndef HussainQ4.Compatible {A : Type u} {n : Nat}\n    (w : Fin n → A) (path : List (Fin n × A)) : Prop :=\n  ∀ edge ∈ path, w edge.1 = edge.2\n\ndef HussainQ4.DeterministicAtDepth {A : Type u} {n : Nat}\n    (f : (Fin n → A) → Bool) (d : Nat) : Prop :=\n  ∃ tree : DeterministicTree A n,\n    (∀ ⦃path label⦄, DeterministicPath tree path label → path.length ≤ d) ∧\n    (∀ w, ∃ path label, DeterministicPath tree path label ∧ Compatible w path) ∧\n    ∀ w path label, DeterministicPath tree path label → Compatible w path → label = f w\n\ndef HussainQ4.ArbitraryAtDepth {A : Type u} {n : Nat}\n    (f : (Fin n → A) → Bool) (d : Nat) : Prop :=\n  ∃ (roots : Nat) (trees : Fin roots → ArbitraryBranch A n),\n    (∀ root path label, ArbitraryPath (trees root) path label → path.length ≤ d) ∧\n    (∀ w, ∃ root path label, ArbitraryPath (trees root) path label ∧ Compatible w path) ∧\n    ∀ w root path label, ArbitraryPath (trees root) path label → Compatible w path → label = f w\n\ndef HussainQ4.SubwordClosed {A : Type u} (L : Set (List A)) : Prop :=\n  ∀ ⦃small large⦄, List.Sublist small large → large ∈ L → small ∈ L\n\nnoncomputable def HussainQ4.membership {A : Type u} {n : Nat}\n    (L : Set (List A)) (w : Fin n → A) : Bool :=\n  @decide (List.ofFn w ∈ L) (Classical.propDecidable _)\n\n/-- Hussain, arXiv:2611.27454v1, §6, Question 4. The two least feasible depths coincide. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (A : Type) [Fintype A], 2 ≤ Fintype.card A →\n    ∀ (L : Set (List A)) (n : Nat), 1 ≤ n → HussainQ4.SubwordClosed L →\n    ∃ d : Nat,\n      HussainQ4.DeterministicAtDepth (HussainQ4.membership (n := n) L) d ∧\n      HussainQ4.ArbitraryAtDepth (HussainQ4.membership (n := n) L) d ∧\n      ∀ e < d,\n        ¬ HussainQ4.DeterministicAtDepth (HussainQ4.membership (n := n) L) e ∧\n        ¬ HussainQ4.ArbitraryAtDepth (HussainQ4.membership (n := n) L) e\n",
+    "state": "preparing",
+    "target_digest": "4a815e2b08cbc98c20c797126f4c77ec8927705668446fc4408d46135d2d5cfe"
+  },
+  "target_id": "proposition"
+}
